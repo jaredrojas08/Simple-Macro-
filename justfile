@@ -21,7 +21,11 @@ setup:
     @echo "macOS users: grant Accessibility permission to your terminal"
     @echo "             (System Settings → Privacy & Security → Accessibility)"
 
-# Record a macro to a file (Ctrl+C in the terminal to stop)
+# Launch the GUI
+run:
+    {{python}} main.py
+
+# Record a macro to a file from the CLI (Ctrl+C in the terminal to stop)
 record output="macro.json":
     {{python}} cli.py record {{output}}
 
