@@ -141,7 +141,13 @@ class MacroUI:
             self.status_var.set("Status: Recording…")
         elif self.player.is_playing():
             self.events_var.set(f"Events: {len(self._current_events)}")
-            self.status_var.set("Status: Playing…")
+            total = self.player.total_loops
+            if total > 1:
+                self.status_var.set(
+                    f"Status: Playing… (loop {self.player.current_loop}/{total})"
+                )
+            else:
+                self.status_var.set("Status: Playing…")
         else:
             self.events_var.set(f"Events: {len(self._current_events)}")
             self.status_var.set("Status: Idle")
@@ -212,7 +218,11 @@ class MacroUI:
         if self._current_path is None:
             self._on_save_as()
             return
-        save(self._current_events, self._current_path, name=self.name_var.get())
+        try:
+            save(self._current_events, self._current_path, name=self.name_var.get())
+        except Exception as exc:
+            messagebox.showerror("Save failed", str(exc))
+            return
         self.file_var.set(f"File: {self._current_path.name} (saved)")
 
     def _on_save_as(self) -> None:
@@ -225,7 +235,11 @@ class MacroUI:
         if not path:
             return
         self._current_path = Path(path)
-        save(self._current_events, self._current_path, name=self.name_var.get())
+        try:
+            save(self._current_events, self._current_path, name=self.name_var.get())
+        except Exception as exc:
+            messagebox.showerror("Save failed", str(exc))
+            return
         self.file_var.set(f"File: {self._current_path.name} (saved)")
 
     def _on_close(self) -> None:

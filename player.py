@@ -19,11 +19,23 @@ class MacroPlayer:
         self._keyboard = keyboard.Controller()
         self._stop_flag = threading.Event()
         self._thread: threading.Thread | None = None
+        self._current_loop = 0
+        self._total_loops = 0
+
+    @property
+    def current_loop(self) -> int:
+        return self._current_loop
+
+    @property
+    def total_loops(self) -> int:
+        return self._total_loops
 
     def play(self, events: list[dict], loop: int = 1, speed: float = 1.0) -> None:
         if self._thread is not None and self._thread.is_alive():
             return
         self._stop_flag.clear()
+        self._total_loops = max(1, loop)
+        self._current_loop = 0
         self._thread = threading.Thread(
             target=self._run, args=(events, loop, speed), daemon=True
         )
@@ -41,7 +53,8 @@ class MacroPlayer:
 
     def _run(self, events: list[dict], loop: int, speed: float) -> None:
         speed = max(0.01, speed)
-        for _ in range(max(1, loop)):
+        for i in range(max(1, loop)):
+            self._current_loop = i + 1
             if self._stop_flag.is_set():
                 return
             start = time.monotonic()
