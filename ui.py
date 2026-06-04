@@ -28,7 +28,7 @@ class MacroUI:
 
         self.root = tk.Tk()
         self.root.title("Macro Recorder")
-        self.root.geometry("420x380")
+        self.root.geometry("420x410")
         self.root.resizable(False, False)
 
         self.name_var = tk.StringVar(value="my_macro")
@@ -118,6 +118,13 @@ class MacroUI:
             text="Hotkeys:  F9 Record  ·  F10 Play  ·  F11 Stop",
             foreground="#555",
         ).grid(row=12, column=0, columnspan=4, padx=12, pady=4)
+
+        if not self.recorder.keyboard_enabled:
+            ttk.Label(
+                self.root,
+                text="Keyboard recording disabled (macOS pynput limitation)",
+                foreground="#a06000",
+            ).grid(row=13, column=0, columnspan=4, padx=12, pady=2)
 
     def _loop_count(self) -> int:
         try:

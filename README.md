@@ -21,6 +21,13 @@ Mouse _movement_ between clicks isn't recorded yet — only click locations.
 That's enough for "click these 5 spots in order" style macros but not for
 drag gestures or smooth aiming. On the backlog.
 
+**macOS:** keyboard recording is disabled by default. pynput's keyboard
+listener calls a Carbon API (`TSMGetInputSourceProperty`) off the main
+thread, which macOS 14+ hard-crashes (`dispatch_assert_queue_fail`).
+Mouse recording works normally. Global hotkeys (`F9` / `F10` / `F11`)
+also work because `GlobalHotKeys` doesn't trigger the same code path.
+Re-enable at your own risk with `MacroRecorder(record_keyboard=True)`.
+
 ## Requirements
 
 - Python 3.10+

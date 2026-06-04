@@ -1,8 +1,13 @@
+import platform
 import threading
 import time
 from typing import Any
 
 from pynput import keyboard, mouse
+
+# pynput keyboard.Listener SIGTRAPs on macOS 14+ (TSMGetInputSourceProperty
+# called off main thread). GlobalHotKeys is fine.
+KEYBOARD_LISTENER_SAFE = platform.system() != "Darwin"
 
 
 def key_to_str(key: Any) -> str:
@@ -16,23 +21,35 @@ def key_to_str(key: Any) -> str:
 
 
 class MacroRecorder:
-    def __init__(self, ignore_keys: set[str] | None = None):
+    def __init__(
+        self,
+        ignore_keys: set[str] | None = None,
+        record_keyboard: bool | None = None,
+    ):
         self._events: list[dict] = []
         self._lock = threading.Lock()
         self._start_time: float | None = None
         self._mouse_listener: mouse.Listener | None = None
         self._kb_listener: keyboard.Listener | None = None
         self._ignore_keys = ignore_keys or set()
+        self._record_keyboard = (
+            KEYBOARD_LISTENER_SAFE if record_keyboard is None else record_keyboard
+        )
+
+    @property
+    def keyboard_enabled(self) -> bool:
+        return self._record_keyboard
 
     def start(self) -> None:
         self._events = []
         self._start_time = time.monotonic()
         self._mouse_listener = mouse.Listener(on_click=self._on_click)
-        self._kb_listener = keyboard.Listener(
-            on_press=self._on_press, on_release=self._on_release
-        )
         self._mouse_listener.start()
-        self._kb_listener.start()
+        if self._record_keyboard:
+            self._kb_listener = keyboard.Listener(
+                on_press=self._on_press, on_release=self._on_release
+            )
+            self._kb_listener.start()
 
     def stop(self) -> None:
         if self._mouse_listener is not None:
