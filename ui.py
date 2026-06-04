@@ -28,7 +28,7 @@ class MacroUI:
 
         self.root = tk.Tk()
         self.root.title("Macro Recorder")
-        self.root.geometry("420x320")
+        self.root.geometry("420x380")
         self.root.resizable(False, False)
 
         self.name_var = tk.StringVar(value="my_macro")
@@ -110,6 +110,15 @@ class MacroUI:
             row=10, column=0, columnspan=4, sticky="w", padx=12, pady=2
         )
 
+        ttk.Separator(self.root, orient="horizontal").grid(
+            row=11, column=0, columnspan=4, sticky="ew", padx=12, pady=4
+        )
+        ttk.Label(
+            self.root,
+            text="Hotkeys:  F9 Record  ·  F10 Play  ·  F11 Stop",
+            foreground="#555",
+        ).grid(row=12, column=0, columnspan=4, padx=12, pady=4)
+
     def _loop_count(self) -> int:
         try:
             return max(1, int(self.loop_var.get()))
@@ -164,12 +173,18 @@ class MacroUI:
         self._refresh_status()
 
     def _on_play(self) -> None:
-        if not self._current_events:
+        if self._is_recording or not self._current_events:
             return
         self.player.play(
             self._current_events, loop=self._loop_count(), speed=self._speed()
         )
         self._refresh_status()
+
+    def _on_panic_stop(self) -> None:
+        if self._is_recording:
+            self._on_record()
+        elif self.player.is_playing():
+            self._on_stop()
 
     def _on_stop(self) -> None:
         self.player.stop()
@@ -218,6 +233,15 @@ class MacroUI:
             self.recorder.stop()
         self.player.stop()
         self.root.destroy()
+
+    def safe_record(self) -> None:
+        self.root.after(0, self._on_record)
+
+    def safe_play(self) -> None:
+        self.root.after(0, self._on_play)
+
+    def safe_stop(self) -> None:
+        self.root.after(0, self._on_panic_stop)
 
     def run(self) -> None:
         self.root.mainloop()
